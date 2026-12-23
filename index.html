@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" id="pwa-manifest-link" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شركة النصر" />
+
+  <title>شركة النصر للدراجات النارية | نظام فواتير المبيعات</title>
+
+  <!-- الخطوط العربية الاحترافية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- مكتبات Excel و PDF مع تحميل غير معطل للتشغيل -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0f172a;
+      --secondary: #1e293b;
+      --gold: #d4af37;
+      --gold-dark: #a67c00;
+      --gold-light: #fef9c3;
+      --crimson: #991b1b;
+      --navy-paper: #1b365d;
+      --paper-bg: #ffffff;
+      --app-bg: #f1f5f9;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Tajawal', Tahoma, Arial, sans-serif;
+      background-color: var(--app-bg);
+      color: #0f172a;
+      padding-bottom: 88px;
+    }
+
+    /* الشريط العلوي للتطبيق */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .app-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-header-logo {
+      width: 44px;
+      height: 44px;
+      background: #fff;
+      border-radius: 50%;
+      padding: 3px;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-header-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .app-header-title span {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      display: block;
+    }
+
+    .storage-badge {
+      background: rgba(21, 128, 61, 0.25);
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+
+    .cloud-badge {
+      background: rgba(3, 105, 161, 0.35);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .cloud-badge.connected {
+      background: rgba(21, 128, 61, 0.35);
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+    .cloud-badge.offline {
+      background: rgba(185, 28, 28, 0.35);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    /* التبويبات السفلية */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px;
+      border-top: 2px solid var(--gold);
+      z-index: 100;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      pointer-events: none;
+    }
+
+    .nav-btn span {
+      pointer-events: none;
+    }
+
+    .nav-btn.active {
+      color: #0f172a;
+      background: linear-gradient(135deg, #facc15, #d4af37);
+    }
+
+    /* الحاوية الرئيسية */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شريط الأدوات السريع فوق الفاتورة */
+    .toolbar {
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s, opacity 0.2s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: #1e293b; color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b45309); color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .btn-info { background: #0369a1; color: #fff; }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-outline { background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; }
+
+    .currency-selector-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fefce8;
+      border: 1.5px solid #eab308;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .currency-selector-box label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #854d0e;
+    }
+
+    .currency-selector-box select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ==================== ورقة الفاتورة المطابقة للقالب ==================== */
+    .invoice-paper-wrapper {
+      overflow-x: auto;
+      background: #cbd5e1;
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .invoice-paper {
+      background: #ffffff;
+      width: 100%;
+      min-width: 720px;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      border: 2.5px solid var(--navy-paper);
+      border-radius: 4px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      position: relative;
+      color: var(--navy-paper);
+    }
+
+    .inv-header {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr 1.25fr;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 2px solid var(--navy-paper);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .inv-header-right {
+      text-align: right;
+    }
+
+    .company-name-ar {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0284c7;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.3px;
+    }
+
+    .reg-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #ca8a04, #eab308);
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .brands-line {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy-paper);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      color: #b91c1c;
+      font-weight: 900;
+    }
+
+    .inv-number-box {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid var(--navy-paper);
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .inv-number-box input {
+      width: 75px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 13px;
+      color: #b91c1c;
+      text-align: center;
+      outline: none;
+    }
+
+    .inv-header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inv-header-left {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.65;
+      color: var(--navy-paper);
+    }
+
+    .inv-header-left .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .dir-ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-weight: 800;
+    }
+
+    /* بيانات العميل والتاريخ */
+    .inv-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .meta-field span {
+      white-space: nowrap;
+    }
+
+    .dotted-input {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dotted var(--navy-paper);
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 2px 6px;
+      outline: none;
+      width: 100%;
+    }
+
+    .dotted-input:focus {
+      background: #fefce8;
+      border-bottom: 1.5px solid #ca8a04;
+    }
+
+    /* جدول الفاتورة */
+    .inv-table-container {
+      position: relative;
+      border: 2px solid var(--navy-paper);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .watermark-overlay {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    table.inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      position: relative;
+      z-index: 2;
+      table-layout: fixed;
+    }
+
+    table.inv-table thead th {
+      background: #e2e8f0;
+      color: var(--navy-paper);
+      border: 1.5px solid var(--navy-paper);
+      padding: 6px 4px;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    table.inv-table thead th small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .col-num { width: 42px; }
+    .col-desc { width: 36%; }
+    .col-qty { width: 68px; }
+    .col-price { width: 88px; }
+    .col-total { width: 102px; }
+    .col-notes { width: 16%; }
+
+    table.inv-table tbody td {
+      border: 1px solid #64748b;
+      height: 31px;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .row-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fef08a;
+      border: 1.5px solid #ca8a04;
+      color: #854d0e;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 2px 5px;
+      outline: none;
+      text-align: center;
+    }
+
+    .cell-input.desc-input {
+      text-align: right;
+    }
+
+    .cell-input:focus {
+      background: #fef9c3;
+    }
+
+    .cell-total-display {
+      font-weight: 900;
+      font-size: 13px;
+      color: #0f172a;
+      padding: 2px 4px;
+      display: block;
+    }
+
+    /* تذييل الفاتورة والمجموع */
+    .inv-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tafqeet-box {
+      flex: 1;
+      min-width: 280px;
+      border: 1.5px solid var(--navy-paper);
+      border-radius: 4px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .tafqeet-text {
+      color: #0f172a;
+      margin: 0 6px;
+      flex: 1;
+    }
+
+    .only-tag {
+      color: #b91c1c;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .grand-total-box {
+      min-width: 230px;
+      border: 2px solid var(--navy-paper);
+      border-radius: 4px;
+      background: #fefce8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .grand-total-value {
+      color: #b91c1c;
+      font-size: 17px;
+      direction: ltr;
+    }
+
+    /* بطاقات السجل والإعدادات */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-bar {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-bar:focus {
+      border-color: var(--gold-dark);
+    }
+
+    .invoice-list-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .invoice-list-info h4 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .invoice-list-info p {
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .invoice-list-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .currency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .currency-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    /* بطاقة حول التطبيق */
+    .about-box {
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    .dev-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: var(--gold);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      border: 1px solid var(--gold);
+    }
+
+    .phone-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #15803d;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-top: 10px;
+      direction: ltr;
+    }
+
+    /* إشعارات منبثقة */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      border-right: 4px solid var(--gold);
+      display: none;
+    }
+
+
+    /* ==================== لوحة التحكم المخفية (Admin Modal) ==================== */
+    .admin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-modal-backdrop.open {
+      display: flex;
+    }
+
+    .admin-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .admin-modal-header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .admin-modal-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .admin-modal-body {
+      padding: 16px;
+      text-align: center;
+    }
+
+    .logo-preview-box {
+      width: 190px;
+      height: 130px;
+      margin: 0 auto 12px auto;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+
+    /* ==================== تحسينات التوافق الكامل مع شاشات الموبايل ==================== */
+    @media screen and (max-width: 768px) {
+      .app-header {
+        padding: 9px 12px;
+        gap: 6px;
+      }
+      .app-header-title h1 {
+        font-size: 13.5px;
+      }
+      .app-header-title span {
+        font-size: 10px;
+      }
+      .cloud-badge, .storage-badge {
+        font-size: 9.5px;
+        padding: 3px 6px;
+      }
+      .toolbar {
+        padding: 8px;
+        gap: 6px;
+      }
+      .btn {
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+      .invoice-paper-wrapper {
+        padding: 4px;
+      }
+      .invoice-paper {
+        min-width: 100% !important;
+        width: 100% !important;
+        padding: 10px 8px;
+      }
+      .inv-header {
+        grid-template-columns: 1fr auto 1fr;
+        gap: 4px;
+        padding-bottom: 8px;
+      }
+      .company-name-ar {
+        font-size: 12.5px;
+      }
+      .reg-pill {
+        font-size: 8.5px;
+        padding: 2px 5px;
+      }
+      .brands-line {
+        font-size: 8.5px;
+      }
+      .inv-number-box {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .inv-number-box input {
+        width: 48px;
+        font-size: 11px;
+      }
+      #invoice-center-logo img {
+        width: 86px !important;
+      }
+      .inv-header-left {
+        font-size: 9px;
+        line-height: 1.45;
+      }
+      .inv-meta {
+        font-size: 11.5px;
+        gap: 6px;
+      }
+      .meta-field {
+        min-width: 140px;
+      }
+      .dotted-input {
+        font-size: 12px;
+      }
+      table.inv-table thead th {
+        font-size: 10px;
+        padding: 4px 2px;
+      }
+      table.inv-table thead th small {
+        font-size: 8px;
+      }
+      .col-num { width: 28px; }
+      .col-desc { width: 34%; }
+      .col-qty { width: 46px; }
+      .col-price { width: 58px; }
+      .col-total { width: 68px; }
+      .col-notes { width: 16%; }
+      .row-badge {
+        width: 18px;
+        height: 18px;
+        font-size: 9.5px;
+      }
+      .cell-input, .cell-total-display {
+        font-size: 11px;
+        padding: 1px 2px;
+      }
+      .tafqeet-box {
+        min-width: 100%;
+        font-size: 11px;
+      }
+      .grand-total-box {
+        min-width: 100%;
+        font-size: 13.5px;
+      }
+      .grand-total-value {
+        font-size: 15px;
+      }
+    }
+
+
+    @media screen and (max-width: 768px) {
+      .meta-field { min-width: 100% !important; }
+      .dotted-input { font-size: 13px !important; padding: 4px 6px !important; }
+      .inv-table-container { overflow-x: auto; }
+      table.inv-table { min-width: 600px; }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .app-header, .bottom-nav, .toolbar, .no-print {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .view-section {
+        display: none !important;
+      }
+      #view-invoice {
+        display: block !important;
+      }
+      .invoice-paper-wrapper {
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .invoice-paper {
+        box-shadow: none !important;
+        border: 2px solid #1b365d !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        padding: 10px 14px !important;
+      }
+      table.inv-table tbody td {
+        height: 26px !important;
+      }
+      input::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="app-header no-print">
+    <div class="app-header-title">
+      <div class="app-header-logo" id="header-logo-slot"></div>
+      <div>
+        <h1>شركة النصر للدراجات النارية</h1>
+        <span>نظام فواتير المبيعات المحاسبي | Z-M</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+
+
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+
+    <!-- ==================== 1. شاشة الفاتورة ==================== -->
+    <section id="view-invoice" class="view-section active">
+
+      <!-- شريط الأدوات -->
+      <div class="toolbar no-print">
+        <div class="toolbar-group">
+          <div class="currency-selector-box">
+            <label for="invoice-currency">العملة:</label>
+            <select id="invoice-currency"></select>
+          </div>
+          <button type="button" class="btn btn-outline" id="btn-add-rows">+ 5 أسطر</button>
+          <button type="button" class="btn btn-outline" id="btn-new-invoice">فاتورة جديدة</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-success" id="btn-save-invoice">💾 حفظ الفاتورة</button>
+          <button type="button" class="btn btn-primary" id="btn-print-invoice">🖨️ طباعة</button>
+          <button type="button" class="btn btn-danger" id="btn-export-pdf">📄 PDF</button>
+          <button type="button" class="btn btn-gold" id="btn-export-excel">📊 Excel</button>
+          <button type="button" class="btn btn-whatsapp" id="btn-share-invoice">📤 إرسال</button>
+        </div>
+      </div>
+
+      <!-- قالب الفاتورة الرسمي -->
+      <div class="invoice-paper-wrapper">
+        <div id="invoice-printable-area" class="invoice-paper">
+
+          <!-- ترويسة الفاتورة -->
+          <div class="inv-header">
+            <div class="inv-header-right">
+              <h2 class="company-name-ar">شركة النصر للدراجات النارية</h2>
+              <div class="reg-pill">سجل تجاري : 2184380 / الرقم الضريبي : 223001046696</div>
+              <div class="brands-line">
+                <span class="brand-tag">MAX MOTO</span>
+                <span>|</span>
+                <span class="brand-tag">Z-M</span>
+                <span>( الكميت - النمر - الأمير - الفرات - هايلوكس )</span>
+              </div>
+              <div class="inv-number-box">
+                <span>رقم الفاتورة :</span>
+                <input type="text" id="inv-number" value="1" />
+              </div>
+            </div>
+
+            <div class="inv-header-center" id="invoice-center-logo"></div>
+
+            <div class="inv-header-left">
+              <div class="contact-row">
+                <span>م. أحمد زهير الحسن :</span>
+                <span class="dir-ltr">+90 539 722 81 96</span>
+              </div>
+              <div class="contact-row">
+                <span>ماجد حرحش :</span>
+                <span class="dir-ltr">+963 930 148 339</span>
+              </div>
+              <div class="contact-row" style="margin-top: 3px; color: #b91c1c;">
+                <span>📍 سرمدا - طريق الدانا - جانب مسجد السيدة عائشة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- بيانات الزبون والتاريخ -->
+          <div class="inv-meta">
+            <div class="meta-row">
+              <div class="meta-field" style="flex: 1.6;">
+                <span>مطلوب من السيد :</span>
+                <input type="text" id="customer-name" class="dotted-input" placeholder="اكتب اسم الزبون هنا..." />
+                <span>المحترم ،</span>
+              </div>
+              <div class="meta-field" style="flex: 1;">
+                <span>المقيم في :</span>
+                <input type="text" id="customer-address" class="dotted-input" placeholder="العنوان / المدينة" />
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <div class="meta-field" style="max-width: 280px;">
+                <span>بتاريخ :</span>
+                <input type="date" id="invoice-date" class="dotted-input" />
+              </div>
+              <div class="meta-field" style="max-width: 240px;">
+                <span>عملة الفاتورة :</span>
+                <span id="paper-currency-label" style="color: #b91c1c; font-weight: 900;">دولار أمريكي ($)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- جدول الأصناف: رقم | نوع البضاعة | العدد | السعر | القيمة الإجمالية | ملاحظات -->
+          <div class="inv-table-container">
+            <div class="watermark-overlay" id="watermark-logo"></div>
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th class="col-num">رقم</th>
+                  <th class="col-desc">نوع البضاعة ومواصفاتها<small>Communiqué</small></th>
+                  <th class="col-qty">العدد<small>Number</small></th>
+                  <th class="col-price">السعر<small>Price</small></th>
+                  <th class="col-total">القيمة الإجمالية<small>General Value</small></th>
+                  <th class="col-notes">ملاحظات<small>Notes</small></th>
+                </tr>
+              </thead>
+              <tbody id="invoice-rows-body"></tbody>
+            </table>
+          </div>
+
+          <!-- تذييل المجموع والتفقيط -->
+          <div class="inv-footer">
+            <div class="tafqeet-box">
+              <span>المبلغ كتابةً :</span>
+              <span id="tafqeet-display" class="tafqeet-text">صفر دولار أمريكي</span>
+              <span class="only-tag">فقط لاغير</span>
+            </div>
+
+            <div class="grand-total-box">
+              <span>المجموع :</span>
+              <span id="grand-total-display" class="grand-total-value">0 $</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. شاشة سجل الفواتير ==================== -->
+    <section id="view-history" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ سجل فواتير المبيعات المحفوظة (<span id="saved-count">0</span>)</span>
+          <button type="button" class="btn btn-gold" id="btn-export-all-excel-1">📊 تصدير السجل Excel</button>
+        </div>
+        <input type="text" id="history-search" class="search-bar" placeholder="ابحث برقم الفاتورة، اسم الزبون، أو التاريخ..." />
+        <div id="history-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. شاشة العملات والنسخ الاحتياطي ==================== -->
+    <section id="view-settings" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span>💱 إدارة العملات المتعددة</span>
+        </div>
+        <p style="font-size: 12.5px; color: #475569; margin-top: 0;">أضف أي عملة تحتاجها في المبيعات (الاسم والرمز) وستظهر مباشرة في قائمة الفاتورة.</p>
+        <div class="form-row">
+          <input type="text" id="new-curr-name" class="form-input" placeholder="اسم العملة (مثال: يورو)" />
+          <input type="text" id="new-curr-symbol" class="form-input" style="max-width: 110px;" placeholder="الرمز (€)" />
+          <button type="button" class="btn btn-success" id="btn-add-currency">+ إضافة عملة</button>
+        </div>
+        <div id="currencies-list" class="currency-grid"></div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-title">
+          <span>📁 النسخ الاحتياطي والاستيراد</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-primary" id="btn-export-json">⬇️ تصدير نسخة (JSON)</button>
+          <button type="button" class="btn btn-gold" id="btn-export-all-excel-2">📊 تصدير كافة الفواتير (Excel)</button>
+          <label class="btn btn-info" style="cursor: pointer;">
+            ⬆️ استيراد ملف
+            <input type="file" id="import-file-input" accept=".json,.xlsx,.xls,.csv" style="display: none;" />
+          </label>
+        </div>
+      </div>      </div>
+    </section>
+
+    <!-- ==================== 4. شاشة حول التطبيق ==================== -->
+    <section id="view-about" class="view-section">
+      <div class="card about-box">
+        <div id="about-logo-slot" style="margin-bottom: 10px;"></div>
+        <h2 style="margin: 4px 0; color: #0f172a;">شركة النصر للدراجات النارية</h2>
+        <p style="margin: 0 0 16px 0; color: #64748b; font-size: 13px; font-weight: 700;">نظام فواتير المبيعات المحاسبي الاحترافي (Z-M / ZUHER MOTORS)</p>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
+
+        <div class="dev-badge">تصميم وتطوير البرمجيات</div>
+        <h3 style="margin: 6px 0; font-size: 18px; color: #0f172a;">المهندس محمد سليم القاق</h3>
+        <p style="margin: 4px 0; font-size: 13px; color: #475569; font-weight: 600;">للتواصل والدعم الفني وتطوير الأنظمة المحاسبية</p>
+        <a href="tel:0994782834" class="phone-link">📞 0994782834</a>
+      </div>
+    </section>
+
+
+    <!-- ==================== نافذة لوحة التحكم المخفية ==================== -->
+    <div id="hidden-admin-backdrop" class="admin-modal-backdrop no-print">
+      <div class="admin-modal">
+        <div class="admin-modal-header">
+          <h3>🔐 لوحة التحكم المخفية — تخصيص الهوية</h3>
+          <button type="button" class="btn btn-danger" id="btn-close-admin" style="padding: 4px 10px; font-size: 12px;">إغلاق ✕</button>
+        </div>
+        <div class="admin-modal-body">
+          <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px 0; font-weight: 700;">
+            اختر شعار الشركة (اللوغو) من معرض الصور ليتم اعتماده تلقائياً في الترويسة والفاتورة والعلامة المائية وحفظه بشكل دائم:
+          </p>
+          <div class="logo-preview-box" id="admin-logo-preview"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label class="btn btn-gold" style="justify-content: center; padding: 10px 14px; font-size: 13.5px; cursor: pointer;">
+              🖼️ اختيار اللوغو من معرض الصور
+              <input type="file" id="admin-logo-picker" accept="image/*" style="display: none;" />
+            </label>
+            <button type="button" class="btn btn-outline" id="btn-reset-default-logo" style="justify-content: center;">
+              ↺ استعادة اللوغو الافتراضي الأصلي
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav no-print">
+    <button type="button" class="nav-btn active" data-target="view-invoice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>فاتورة مبيعات</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>سجل الفواتير</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>العملات والنسخ</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>حول التطبيق</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== 1. شعار شركة النصر الأصلي المفرغ ==================== */
+      var DEFAULT_COMPANY_LOGO_URI = "data:image/webp;base64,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";
+      function getActiveLogoURI() {
+        return (appState && appState.customLogoDataUri) ? appState.customLogoDataUri : DEFAULT_COMPANY_LOGO_URI;
+      }
+      function getCompanyLogoIMG(width, extraStyle) {
+        width = width || 120;
+        return '<img src="' + getActiveLogoURI() + '" alt="شعار شركة النصر Z-M" style="width:' + width + 'px;height:auto;object-fit:contain;display:block;' + (extraStyle || '') + '" />';
+      }
+      function injectLogos() {
+        var slots = [
+          ['header-logo-slot', 38],
+          ['invoice-center-logo', 145],
+          ['watermark-logo', 300],
+          ['about-logo-slot', 180],
+          ['admin-logo-preview', 150]
+        ];
+        for (var i = 0; i < slots.length; i++) {
+          var el = document.getElementById(slots[i][0]);
+          if (el) el.innerHTML = getCompanyLogoIMG(slots[i][1]);
+        }
+      }
+
+      /* ==================== 2. محرك التخزين الدائم المزدوج الآمن ==================== */
+      var DB_NAME = 'AlNasrMotors_SalesDB_V2';
+      var DB_VERSION = 1;
+      var STORE_NAME = 'app_data';
+      var idbInstance = null;
+
+      var DEFAULT_CURRENCIES = [
+        { id: 'USD', name: 'دولار أمريكي', symbol: '$' },
+        { id: 'TRY', name: 'ليرة تركية', symbol: '₺' },
+        { id: 'SYP', name: 'ليرة سورية', symbol: 'ل.س' }
+      ];
+
+      var appState = {
+        currencies: JSON.parse(JSON.stringify(DEFAULT_CURRENCIES)),
+        selectedCurrencyId: 'USD',
+        invoices: [],
+        nextInvoiceNumber: 1,
+        customLogoDataUri: null,
+        firebaseUrl: 'https://naser-bd3c3-default-rtdb.firebaseio.com',
+        firebasePin: '',
+        lastUpdatedTs: 0
+      };
+
+      var currentEditingInvoiceId = null;
+
+      function openDatabase() {
+        return new Promise(function (resolve) {
+          try {
+            if (!window.indexedDB) {
+              resolve(null);
+              return;
+            }
+            var request = window.indexedDB.open(DB_NAME, DB_VERSION);
+            request.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            request.onsuccess = function (e) {
+              idbInstance = e.target.result;
+              resolve(idbInstance);
+            };
+            request.onerror = function () {
+              resolve(null);
+            };
+          } catch (err) {
+            resolve(null);
+          }
+        });
+      }
+
+      function persistLocalOnly() {
+        try {
+          window.localStorage.setItem(DB_NAME + '_backup', JSON.stringify(appState));
+        } catch (e) {}
+
+        if (idbInstance) {
+          try {
+            var tx = idbInstance.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(appState, 'master_state');
+          } catch (e) {}
+        }
+      }
+
+      function persistState() {
+        persistLocalOnly();
+        if (appState.firebaseUrl && !isApplyingRemoteUpdate) {
+          pushStateToFirebase();
+        }
+      }
+
+      function loadPersistedState() {
+        return openDatabase().then(function () {
+          return new Promise(function (resolve) {
+            if (!idbInstance) {
+              resolve(null);
+              return;
+            }
+            try {
+              var tx = idbInstance.transaction(STORE_NAME, 'readonly');
+              var req = tx.objectStore(STORE_NAME).get('master_state');
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { resolve(null); };
+            } catch (e) {
+              resolve(null);
+            }
+          });
+        }).then(function (loaded) {
+          if (!loaded) {
+            try {
+              var raw = window.localStorage.getItem(DB_NAME + '_backup');
+              if (raw) loaded = JSON.parse(raw);
+            } catch (e) {}
+          }
+          if (loaded && typeof loaded === 'object') {
+            if (Array.isArray(loaded.currencies) && loaded.currencies.length > 0) {
+              appState.currencies = loaded.currencies;
+            }
+            if (loaded.selectedCurrencyId) {
+              appState.selectedCurrencyId = loaded.selectedCurrencyId;
+            }
+            if (Array.isArray(loaded.invoices)) {
+              appState.invoices = loaded.invoices;
+            }
+            if (loaded.nextInvoiceNumber) {
+              appState.nextInvoiceNumber = loaded.nextInvoiceNumber;
+            }
+            if (loaded.customLogoDataUri) {
+              appState.customLogoDataUri = loaded.customLogoDataUri;
+            }
+            if (loaded.firebaseUrl) {
+              appState.firebaseUrl = loaded.firebaseUrl;
+            }
+            if (loaded.firebasePin) {
+              appState.firebasePin = loaded.firebasePin;
+            }
+            if (loaded.lastUpdatedTs) {
+              appState.lastUpdatedTs = loaded.lastUpdatedTs;
+            }
+          }
+          persistState();
+        });
+      }
+
+
+      /* ==================== محرك المزامنة السحابية الفورية (Firebase Realtime Database) ==================== */
+      var firebaseEventSource = null;
+      var isApplyingRemoteUpdate = false;
+
+      function normalizeFirebaseBaseUrl(rawUrl) {
+        var u = (rawUrl || '').trim();
+        if (!u) return '';
+        if (u.indexOf('http://') !== 0 && u.indexOf('https://') !== 0) {
+          u = 'https://' + u;
+        }
+        return u.replace(/\/+$/, '');
+      }
+
+      function getFirebaseEndpoint() {
+        var base = normalizeFirebaseBaseUrl(appState.firebaseUrl);
+        if (!base) return '';
+        var pin = (appState.firebasePin || '').trim();
+        var nodePath = pin ? ('alnasr_sales_' + encodeURIComponent(pin)) : 'alnasr_sales_main';
+        return base + '/' + nodePath + '.json';
+      }
+
+      function updateCloudUI(status, detailText) {
+        var badge = document.getElementById('cloud-status-badge');
+        var statusText = document.getElementById('cloud-status-text');
+        var pill = document.getElementById('cloud-sync-pill');
+        var lastSyncEl = document.getElementById('cloud-last-sync');
+        var disBtn = document.getElementById('btn-disconnect-firebase');
+
+        if (!appState.firebaseUrl) {
+          if (badge) { badge.className = 'cloud-badge'; }
+          if (statusText) statusText.textContent = 'محلي (غير مربوط)';
+          if (pill) { pill.textContent = 'وضع محلي'; pill.style.background = '#e2e8f0'; pill.style.color = '#334155'; }
+          if (disBtn) disBtn.style.display = 'none';
+          if (lastSyncEl) lastSyncEl.textContent = '';
+          return;
+        }
+
+        if (disBtn) disBtn.style.display = 'inline-flex';
+        if (status === 'connected') {
+          if (badge) badge.className = 'cloud-badge connected';
+          if (statusText) statusText.textContent = 'سحابي متصل';
+          if (pill) { pill.textContent = 'متصل ومتزامن'; pill.style.background = '#dcfce7'; pill.style.color = '#166534'; }
+        } else if (status === 'syncing') {
+          if (badge) badge.className = 'cloud-badge';
+          if (statusText) statusText.textContent = 'جاري المزامنة...';
+          if (pill) { pill.textContent = 'جاري المزامنة'; pill.style.background = '#fef9c3'; pill.style.color = '#854d0e'; }
+        } else {
+          if (badge) badge.className = 'cloud-badge offline';
+          if (statusText) statusText.textContent = 'محلي (بانتظار النت)';
+          if (pill) { pill.textContent = 'تعذر الاتصال - محفوظ محلياً'; pill.style.background = '#fee2e2'; pill.style.color = '#991b1b'; }
+        }
+        if (lastSyncEl && detailText) lastSyncEl.textContent = detailText;
+      }
+
+      function mergeCloudPayload(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        var changed = false;
+
+        // دمج الفواتير حسب المعرّف والأحدث تعديلاً دون فقدان أي فاتورة محلية
+        var invoiceMap = {};
+        for (var i = 0; i < appState.invoices.length; i++) {
+          invoiceMap[appState.invoices[i].id] = appState.invoices[i];
+        }
+        if (Array.isArray(remote.invoices)) {
+          for (var j = 0; j < remote.invoices.length; j++) {
+            var rInv = remote.invoices[j];
+            if (!rInv || !rInv.id) continue;
+            var lInv = invoiceMap[rInv.id];
+            if (!lInv || (rInv.updatedAt || '') > (lInv.updatedAt || '')) {
+              invoiceMap[rInv.id] = rInv;
+              changed = true;
+            }
+          }
+        }
+        var mergedList = Object.keys(invoiceMap).map(function (k) { return invoiceMap[k]; });
+        mergedList.sort(function (a, b) {
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        });
+        appState.invoices = mergedList;
+
+        // دمج العملات
+        if (Array.isArray(remote.currencies) && remote.currencies.length > 0) {
+          var currMap = {};
+          for (var c1 = 0; c1 < appState.currencies.length; c1++) {
+            currMap[appState.currencies[c1].id] = appState.currencies[c1];
+          }
+          for (var c2 = 0; c2 < remote.currencies.length; c2++) {
+            if (!currMap[remote.currencies[c2].id]) {
+              currMap[remote.currencies[c2].id] = remote.currencies[c2];
+              changed = true;
+            }
+          }
+          appState.currencies = Object.keys(currMap).map(function (k) { return currMap[k]; });
+        }
+
+        if (remote.nextInvoiceNumber && remote.nextInvoiceNumber > appState.nextInvoiceNumber) {
+          appState.nextInvoiceNumber = remote.nextInvoiceNumber;
+          changed = true;
+        }
+
+        if (remote.customLogoDataUri && !appState.customLogoDataUri) {
+          appState.customLogoDataUri = remote.customLogoDataUri;
+          changed = true;
+        }
+
+        return changed;
+      }
+
+      function pushStateToFirebase() {
+        var endpoint = getFirebaseEndpoint();
+        if (!endpoint || isApplyingRemoteUpdate) return Promise.resolve();
+
+        updateCloudUI('syncing');
+        appState.lastUpdatedTs = Date.now();
+        var payload = {
+          currencies: appState.currencies,
+          invoices: appState.invoices,
+          nextInvoiceNumber: appState.nextInvoiceNumber,
+          customLogoDataUri: appState.customLogoDataUri || null,
+          lastUpdatedTs: appState.lastUpdatedTs
+        };
+
+        return fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var nowStr = new Date().toLocaleTimeString('ar-SY');
+          updateCloudUI('connected', 'آخر مزامنة ناجحة: ' + nowStr + ' (' + appState.invoices.length + ' فاتورة)');
+        }).catch(function () {
+          updateCloudUI('offline', 'البيانات محفوظة محلياً بأمان وستتم مزامنتها عند توفر الإنترنت.');
+        });
+      }
+
+      function syncWithFirebase(isInitialConnect) {
+        var endpoint = getFirebaseEndpoint();
+        if (!endpoint) {
+          updateCloudUI('local');
+          return Promise.resolve();
+        }
+        updateCloudUI('syncing');
+
+        return fetch(endpoint, { method: 'GET' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (remoteData) {
+            isApplyingRemoteUpdate = true;
+            var hadRemoteChanges = mergeCloudPayload(remoteData);
+            isApplyingRemoteUpdate = false;
+
+            if (hadRemoteChanges) {
+              persistLocalOnly();
+              renderCurrencyDropdown();
+              renderCurrenciesManager();
+              renderHistoryList();
+              injectLogos();
+              if (!currentEditingInvoiceId) {
+                document.getElementById('inv-number').value = appState.nextInvoiceNumber;
+              }
+            }
+            return pushStateToFirebase().then(function () {
+              if (isInitialConnect) {
+                showToast('✅ تم الربط والمزامنة السحابية بنجاح');
+              }
+              startRealtimeListener();
+            });
+          })
+          .catch(function () {
+            isApplyingRemoteUpdate = false;
+            updateCloudUI('offline', 'تعذر الوصول إلى رابط Firebase — تأكد من الرابط وقواعد القراءة/الكتابة.');
+            if (isInitialConnect) {
+              showToast('⚠️ تعذر الاتصال بقاعدة Firebase، يرجى التحقق من الرابط');
+            }
+          });
+      }
+
+      function startRealtimeListener() {
+        if (firebaseEventSource) {
+          try { firebaseEventSource.close(); } catch (e) {}
+          firebaseEventSource = null;
+        }
+        var endpoint = getFirebaseEndpoint();
+        if (!endpoint || !window.EventSource) return;
+
+        try {
+          firebaseEventSource = new EventSource(endpoint);
+          firebaseEventSource.addEventListener('put', function (e) {
+            try {
+              var msg = JSON.parse(e.data);
+              if (msg && msg.data && msg.path === '/') {
+                if (msg.data.lastUpdatedTs && msg.data.lastUpdatedTs === appState.lastUpdatedTs) return;
+                isApplyingRemoteUpdate = true;
+                if (mergeCloudPayload(msg.data)) {
+                  persistLocalOnly();
+                  renderCurrencyDropdown();
+                  renderCurrenciesManager();
+                  renderHistoryList();
+                  injectLogos();
+                  if (!currentEditingInvoiceId) {
+                    document.getElementById('inv-number').value = appState.nextInvoiceNumber;
+                  }
+                  var nowStr = new Date().toLocaleTimeString('ar-SY');
+                  updateCloudUI('connected', 'تم استلام تحديث فوري من هاتف آخر: ' + nowStr);
+                }
+                isApplyingRemoteUpdate = false;
+              }
+            } catch (err) {
+              isApplyingRemoteUpdate = false;
+            }
+          });
+          firebaseEventSource.onerror = function () {
+            updateCloudUI('offline');
+          };
+        } catch (err) {}
+      }
+
+      function connectFirebaseFromUI() {
+        var urlVal = document.getElementById('firebase-db-url').value.trim();
+        var pinVal = document.getElementById('firebase-sync-pin').value.trim();
+        if (!urlVal) {
+          showToast('⚠️ يرجى إدخال رابط Firebase Realtime Database');
+          return;
+        }
+        appState.firebaseUrl = normalizeFirebaseBaseUrl(urlVal);
+        appState.firebasePin = pinVal;
+        persistLocalOnly();
+        syncWithFirebase(true);
+      }
+
+      function disconnectFirebaseFromUI() {
+        if (firebaseEventSource) {
+          try { firebaseEventSource.close(); } catch (e) {}
+          firebaseEventSource = null;
+        }
+        appState.firebaseUrl = '';
+        appState.firebasePin = '';
+        document.getElementById('firebase-db-url').value = '';
+        document.getElementById('firebase-sync-pin').value = '';
+        persistLocalOnly();
+        updateCloudUI('local');
+        showToast('تم فصل المزامنة السحابية والعودة للوضع المحلي');
+      }
+
+      /* ==================== 3. الإشعارات والتنقل ==================== */
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.style.display = 'none';
+        }, 3000);
+      }
+
+      function switchTab(targetId) {
+        var sections = document.querySelectorAll('.view-section');
+        for (var i = 0; i < sections.length; i++) {
+          sections[i].classList.remove('active');
+        }
+        var targetSec = document.getElementById(targetId);
+        if (targetSec) targetSec.classList.add('active');
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          if (navBtns[j].getAttribute('data-target') === targetId) {
+            navBtns[j].classList.add('active');
+          } else {
+            navBtns[j].classList.remove('active');
+          }
+        }
+
+        if (targetId === 'view-history') renderHistoryList();
+        if (targetId === 'view-settings') renderCurrenciesManager();
+      }
+
+      /* ==================== 4. إدارة العملات ==================== */
+      function getActiveCurrency() {
+        var select = document.getElementById('invoice-currency');
+        var id = (select && select.value) ? select.value : appState.selectedCurrencyId;
+        for (var i = 0; i < appState.currencies.length; i++) {
+          if (appState.currencies[i].id === id) return appState.currencies[i];
+        }
+        return appState.currencies[0];
+      }
+
+      function renderCurrencyDropdown() {
+        var select = document.getElementById('invoice-currency');
+        if (!select) return;
+        select.innerHTML = '';
+        for (var i = 0; i < appState.currencies.length; i++) {
+          var c = appState.currencies[i];
+          var opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name + ' (' + c.symbol + ')';
+          if (c.id === appState.selectedCurrencyId) opt.selected = true;
+          select.appendChild(opt);
+        }
+        updateCurrencyLabels();
+      }
+
+      function updateCurrencyLabels() {
+        var curr = getActiveCurrency();
+        var lbl = document.getElementById('paper-currency-label');
+        if (lbl && curr) {
+          lbl.textContent = curr.name + ' (' + curr.symbol + ')';
+        }
+      }
+
+      function renderCurrenciesManager() {
+        var container = document.getElementById('currencies-list');
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < appState.currencies.length; i++) {
+          var c = appState.currencies[i];
+          var div = document.createElement('div');
+          div.className = 'currency-card';
+
+          var infoDiv = document.createElement('div');
+          infoDiv.innerHTML = '<strong>' + escapeHtml(c.name) + '</strong> <span style="background:#fef08a; padding:2px 8px; border-radius:6px; font-weight:900; margin-right:6px;">' + escapeHtml(c.symbol) + '</span>';
+          div.appendChild(infoDiv);
+
+          if (appState.currencies.length > 1) {
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger';
+            delBtn.style.padding = '4px 8px';
+            delBtn.style.fontSize = '11px';
+            delBtn.textContent = 'حذف';
+            delBtn.setAttribute('data-curr-id', c.id);
+            delBtn.addEventListener('click', function () {
+              deleteCurrency(this.getAttribute('data-curr-id'));
+            });
+            div.appendChild(delBtn);
+          }
+
+          container.appendChild(div);
+        }
+      }
+
+      function addCurrency() {
+        var nameInput = document.getElementById('new-curr-name');
+        var symInput = document.getElementById('new-curr-symbol');
+        var name = nameInput.value.trim();
+        var symbol = symInput.value.trim();
+        if (!name || !symbol) {
+          showToast('يرجى إدخال اسم العملة ورمزها');
+          return;
+        }
+        var newId = 'CURR_' + Date.now();
+        appState.currencies.push({ id: newId, name: name, symbol: symbol });
+        appState.selectedCurrencyId = newId;
+        nameInput.value = '';
+        symInput.value = '';
+        persistState();
+        renderCurrencyDropdown();
+        renderCurrenciesManager();
+        recalculateInvoice();
+        showToast('✅ تمت إضافة عملة "' + name + '" بنجاح');
+      }
+
+      function deleteCurrency(id) {
+        if (appState.currencies.length <= 1) return;
+        appState.currencies = appState.currencies.filter(function (c) { return c.id !== id; });
+        if (appState.selectedCurrencyId === id) {
+          appState.selectedCurrencyId = appState.currencies[0].id;
+        }
+        persistState();
+        renderCurrencyDropdown();
+        renderCurrenciesManager();
+        recalculateInvoice();
+        showToast('تم حذف العملة');
+      }
+
+      /* ==================== 5. جدول الفاتورة والحسابات ==================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatNumber(num) {
+        if (isNaN(num) || num === 0) return '0';
+        var rounded = Math.round(num * 10000) / 10000;
+        return rounded.toLocaleString('en-US', { maximumFractionDigits: 4 });
+      }
+
+      function appendSingleRow(rowNum, item) {
+        item = item || { desc: '', qty: '', price: '', notes: '' };
+        var tbody = document.getElementById('invoice-rows-body');
+        var tr = document.createElement('tr');
+        var qtyStr = (item.qty !== '' && item.qty !== undefined && item.qty !== null) ? item.qty : '';
+        var priceStr = (item.price !== '' && item.price !== undefined && item.price !== null) ? item.price : '';
+
+        tr.innerHTML =
+          '<td><span class="row-badge">' + rowNum + '</span></td>' +
+          '<td><input type="text" class="cell-input desc-input row-desc" value="' + escapeHtml(item.desc || '') + '" /></td>' +
+          '<td><input type="number" step="any" inputmode="decimal" class="cell-input row-qty" value="' + qtyStr + '" /></td>' +
+          '<td><input type="number" step="any" inputmode="decimal" class="cell-input row-price" value="' + priceStr + '" /></td>' +
+          '<td><span class="cell-total-display row-total"></span></td>' +
+          '<td><input type="text" class="cell-input row-notes" value="' + escapeHtml(item.notes || '') + '" /></td>';
+
+        var qtyInput = tr.querySelector('.row-qty');
+        var priceInput = tr.querySelector('.row-price');
+        qtyInput.addEventListener('input', recalculateInvoice);
+        priceInput.addEventListener('input', recalculateInvoice);
+
+        tbody.appendChild(tr);
+      }
+
+      function buildInvoiceRows(count, existingItems) {
+        count = count || 20;
+        existingItems = existingItems || [];
+        var tbody = document.getElementById('invoice-rows-body');
+        tbody.innerHTML = '';
+        var totalRows = Math.max(count, existingItems.length);
+        for (var i = 0; i < totalRows; i++) {
+          appendSingleRow(i + 1, existingItems[i]);
+        }
+        recalculateInvoice();
+      }
+
+      function addExtraRows(count) {
+        count = count || 5;
+        var tbody = document.getElementById('invoice-rows-body');
+        var currentCount = tbody.querySelectorAll('tr').length;
+        for (var i = 1; i <= count; i++) {
+          appendSingleRow(currentCount + i, null);
+        }
+        showToast('✅ تمت إضافة ' + count + ' أسطر إضافية');
+      }
+
+      function recalculateInvoice() {
+        var rows = document.querySelectorAll('#invoice-rows-body tr');
+        var grandTotal = 0;
+        var curr = getActiveCurrency();
+
+        for (var i = 0; i < rows.length; i++) {
+          var tr = rows[i];
+          var qtyVal = parseFloat(tr.querySelector('.row-qty').value);
+          var priceVal = parseFloat(tr.querySelector('.row-price').value);
+          var totalSpan = tr.querySelector('.row-total');
+
+          if (!isNaN(qtyVal) && !isNaN(priceVal)) {
+            var lineTotal = Math.round((qtyVal * priceVal) * 10000) / 10000;
+            grandTotal += lineTotal;
+            totalSpan.textContent = formatNumber(lineTotal);
+          } else {
+            totalSpan.textContent = '';
+          }
+        }
+
+        grandTotal = Math.round(grandTotal * 10000) / 10000;
+        document.getElementById('grand-total-display').textContent = formatNumber(grandTotal) + ' ' + curr.symbol;
+        document.getElementById('tafqeet-display').textContent = numberToArabicWords(grandTotal, curr.name);
+      }
+
+      /* ==================== 6. التفقيط العربي ==================== */
+      function numberToArabicWords(number, currencyName) {
+        if (!number || number <= 0) return 'صفر ' + currencyName;
+        var integerPart = Math.floor(number);
+        var decimalPart = Math.round((number - integerPart) * 100);
+
+        var ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
+        var tens = ['', 'عشرة', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+        var teens = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+        var hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+        function convertBelow1000(n) {
+          var parts = [];
+          var h = Math.floor(n / 100);
+          var rem = n % 100;
+          if (h > 0) parts.push(hundreds[h]);
+          if (rem > 0) {
+            if (rem < 10) parts.push(ones[rem]);
+            else if (rem < 20) parts.push(teens[rem - 10]);
+            else {
+              var o = rem % 10;
+              var t = Math.floor(rem / 10);
+              if (o > 0) parts.push(ones[o] + ' و' + tens[t]);
+              else parts.push(tens[t]);
+            }
+          }
+          return parts.join(' و');
+        }
+
+        function convertFull(n) {
+          if (n === 0) return 'صفر';
+          var parts = [];
+          var millions = Math.floor(n / 1000000);
+          var thousands = Math.floor((n % 1000000) / 1000);
+          var rest = n % 1000;
+
+          if (millions > 0) {
+            if (millions === 1) parts.push('مليون');
+            else if (millions === 2) parts.push('مليونان');
+            else if (millions <= 10) parts.push(convertBelow1000(millions) + ' ملايين');
+            else parts.push(convertBelow1000(millions) + ' مليون');
+          }
+
+          if (thousands > 0) {
+            if (thousands === 1) parts.push('ألف');
+            else if (thousands === 2) parts.push('ألفان');
+            else if (thousands <= 10) parts.push(convertBelow1000(thousands) + ' آلاف');
+            else parts.push(convertBelow1000(thousands) + ' ألف');
+          }
+
+          if (rest > 0) parts.push(convertBelow1000(rest));
+          return parts.join(' و');
+        }
+
+        var result = convertFull(integerPart) + ' ' + currencyName;
+        if (decimalPart > 0) {
+          result += ' و ' + convertFull(decimalPart) + ' جزءاً';
+        }
+        return result;
+      }
+
+      /* ==================== 7. حفظ واسترجاع الفواتير ==================== */
+      function collectCurrentInvoiceData() {
+        var curr = getActiveCurrency();
+        var rows = document.querySelectorAll('#invoice-rows-body tr');
+        var items = [];
+        var grandTotal = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+          var tr = rows[i];
+          var desc = tr.querySelector('.row-desc').value.trim();
+          var qtyRaw = tr.querySelector('.row-qty').value;
+          var priceRaw = tr.querySelector('.row-price').value;
+          var notes = tr.querySelector('.row-notes').value.trim();
+          var qty = parseFloat(qtyRaw);
+          var price = parseFloat(priceRaw);
+          var lineTotal = (!isNaN(qty) && !isNaN(price)) ? Math.round((qty * price) * 10000) / 10000 : 0;
+          grandTotal += lineTotal;
+
+          if (desc || qtyRaw !== '' || priceRaw !== '' || notes) {
+            items.push({
+              index: i + 1,
+              desc: desc,
+              qty: qtyRaw !== '' ? qty : '',
+              price: priceRaw !== '' ? price : '',
+              total: lineTotal,
+              notes: notes
+            });
+          }
+        }
+
+        return {
+          id: currentEditingInvoiceId || ('INV_' + Date.now()),
+          invoiceNumber: document.getElementById('inv-number').value.trim() || String(appState.nextInvoiceNumber),
+          customerName: document.getElementById('customer-name').value.trim(),
+          customerAddress: document.getElementById('customer-address').value.trim(),
+          date: document.getElementById('invoice-date').value || new Date().toISOString().slice(0, 10),
+          currencyId: curr.id,
+          currencyName: curr.name,
+          currencySymbol: curr.symbol,
+          items: items,
+          grandTotal: Math.round(grandTotal * 10000) / 10000,
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      function saveCurrentInvoice() {
+        var data = collectCurrentInvoiceData();
+        if (!data.customerName && data.items.length === 0) {
+          showToast('⚠️ يرجى إدخال اسم الزبون أو صنف واحد على الأقل قبل الحفظ');
+          return;
+        }
+
+        var existingIdx = -1;
+        for (var i = 0; i < appState.invoices.length; i++) {
+          if (appState.invoices[i].id === data.id) {
+            existingIdx = i;
+            break;
+          }
+        }
+
+        if (existingIdx >= 0) {
+          appState.invoices[existingIdx] = data;
+        } else {
+          appState.invoices.unshift(data);
+          var numParsed = parseInt(data.invoiceNumber, 10);
+          if (!isNaN(numParsed) && numParsed >= appState.nextInvoiceNumber) {
+            appState.nextInvoiceNumber = numParsed + 1;
+          }
+        }
+
+        currentEditingInvoiceId = data.id;
+        persistState();
+        showToast('✅ تم حفظ الفاتورة رقم (' + data.invoiceNumber + ') بنجاح');
+      }
+
+      function newInvoice() {
+        currentEditingInvoiceId = null;
+        document.getElementById('inv-number').value = appState.nextInvoiceNumber;
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-address').value = '';
+        document.getElementById('invoice-date').value = new Date().toISOString().slice(0, 10);
+        buildInvoiceRows(20, []);
+        showToast('📄 تم فتح فاتورة مبيعات جديدة');
+      }
+
+      function loadInvoiceIntoEditor(id) {
+        var inv = null;
+        for (var i = 0; i < appState.invoices.length; i++) {
+          if (appState.invoices[i].id === id) {
+            inv = appState.invoices[i];
+            break;
+          }
+        }
+        if (!inv) return;
+
+        currentEditingInvoiceId = inv.id;
+        document.getElementById('inv-number').value = inv.invoiceNumber;
+        document.getElementById('customer-name').value = inv.customerName;
+        document.getElementById('customer-address').value = inv.customerAddress;
+        document.getElementById('invoice-date').value = inv.date;
+
+        for (var j = 0; j < appState.currencies.length; j++) {
+          if (appState.currencies[j].id === inv.currencyId) {
+            appState.selectedCurrencyId = inv.currencyId;
+            renderCurrencyDropdown();
+            break;
+          }
+        }
+
+        buildInvoiceRows(20, inv.items || []);
+        switchTab('view-invoice');
+        showToast('تم فتح الفاتورة رقم (' + inv.invoiceNumber + ')');
+      }
+
+      function deleteInvoice(id) {
+        if (!window.confirm('هل أنت متأكد من حذف هذه الفاتورة نهائياً؟')) return;
+        appState.invoices = appState.invoices.filter(function (x) { return x.id !== id; });
+        if (currentEditingInvoiceId === id) currentEditingInvoiceId = null;
+        persistState();
+        renderHistoryList();
+        showToast('تم حذف الفاتورة');
+      }
+
+      function renderHistoryList() {
+        var container = document.getElementById('history-list-container');
+        var query = (document.getElementById('history-search').value || '').trim().toLowerCase();
+        document.getElementById('saved-count').textContent = appState.invoices.length;
+
+        var filtered = appState.invoices.filter(function (inv) {
+          return (inv.customerName || '').toLowerCase().indexOf(query) !== -1 ||
+                 String(inv.invoiceNumber || '').toLowerCase().indexOf(query) !== -1 ||
+                 (inv.date || '').indexOf(query) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<p style="text-align:center; color:#64748b; padding:20px;">لا توجد فواتير محفوظة مطابقة للبحث.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        for (var i = 0; i < filtered.length; i++) {
+          var inv = filtered[i];
+          var div = document.createElement('div');
+          div.className = 'invoice-list-item';
+
+          var infoDiv = document.createElement('div');
+          infoDiv.className = 'invoice-list-info';
+          infoDiv.innerHTML =
+            '<h4>فاتورة رقم #' + escapeHtml(inv.invoiceNumber) + ' — ' + escapeHtml(inv.customerName || 'زبون نقدي') + '</h4>' +
+            '<p>📅 ' + escapeHtml(inv.date) + ' | 📍 ' + escapeHtml(inv.customerAddress || '-') + ' | 💰 الإجمالي: <strong style="color:#b91c1c;">' + formatNumber(inv.grandTotal) + ' ' + escapeHtml(inv.currencySymbol) + '</strong></p>';
+
+          var actionsDiv = document.createElement('div');
+          actionsDiv.className = 'invoice-list-actions';
+
+          var openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn btn-primary';
+          openBtn.textContent = 'فتح / تعديل';
+          openBtn.setAttribute('data-id', inv.id);
+          openBtn.addEventListener('click', function () { loadInvoiceIntoEditor(this.getAttribute('data-id')); });
+
+          var shareBtn = document.createElement('button');
+          shareBtn.type = 'button';
+          shareBtn.className = 'btn btn-whatsapp';
+          shareBtn.textContent = 'إرسال';
+          shareBtn.setAttribute('data-id', inv.id);
+          shareBtn.addEventListener('click', function () { shareSavedInvoice(this.getAttribute('data-id')); });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = 'حذف';
+          delBtn.setAttribute('data-id', inv.id);
+          delBtn.addEventListener('click', function () { deleteInvoice(this.getAttribute('data-id')); });
+
+          actionsDiv.appendChild(openBtn);
+          actionsDiv.appendChild(shareBtn);
+          actionsDiv.appendChild(delBtn);
+
+          div.appendChild(infoDiv);
+          div.appendChild(actionsDiv);
+          container.appendChild(div);
+        }
+      }
+
+      /* ==================== 8. الطباعة، PDF، Excel، والمشاركة (دعم أصلي لتطبيق أندرويد APK + المتصفح) ==================== */
+      function isCapacitorNative() {
+        try {
+          return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : window.Capacitor.isNative));
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function blobToBase64(blob) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onloadend = function () {
+            var res = reader.result || '';
+            var idx = res.indexOf(',');
+            resolve(idx !== -1 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function saveOrShareNativeBlob(blob, filename, shareTitle) {
+        var capPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+        if (isCapacitorNative() && capPlugins && capPlugins.Filesystem) {
+          return blobToBase64(blob).then(function (base64Data) {
+            return capPlugins.Filesystem.writeFile({
+              path: filename,
+              data: base64Data,
+              directory: 'CACHE'
+            }).then(function (writeRes) {
+              var fileUri = writeRes.uri;
+              try {
+                capPlugins.Filesystem.writeFile({
+                  path: 'AlNasr_Invoices/' + filename,
+                  data: base64Data,
+                  directory: 'DOCUMENTS',
+                  recursive: true
+                }).catch(function () {});
+              } catch (e2) {}
+
+              if (capPlugins.Share) {
+                return capPlugins.Share.share({
+                  title: filename,
+                  url: fileUri,
+                  dialogTitle: shareTitle || 'اختر تطبيقاً للطباعة أو الحفظ أو الإرسال'
+                }).then(function () {
+                  return true;
+                }).catch(function () {
+                  showToast('✅ تم حفظ الملف في المستندات: AlNasr_Invoices/' + filename);
+                  return true;
+                });
+              } else {
+                showToast('✅ تم حفظ الملف في المستندات: AlNasr_Invoices/' + filename);
+                return true;
+              }
+            });
+          }).catch(function () {
+            return false;
+          });
+        }
+        return Promise.resolve(false);
+      }
+
+      function triggerFileDownload(blob, filename, shareTitle) {
+        if (isCapacitorNative()) {
+          saveOrShareNativeBlob(blob, filename, shareTitle || filename).then(function (ok) {
+            if (!ok) {
+              try {
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              } catch (e) {}
+            }
+          });
+          return true;
+        }
+        try {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 1500);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function buildOfficialPrintableHtml(data) {
+        var currSymbol = data.currencySymbol || '$';
+        var currName = data.currencyName || 'دولار أمريكي';
+        var items = data.items || [];
+        var rowsHtml = '';
+        var totalRows = Math.max(items.length, 15);
+        for (var i = 0; i < totalRows; i++) {
+          var it = items[i] || { desc: '', qty: '', price: '', total: '', notes: '' };
+          rowsHtml += '<tr>' +
+            '<td style="text-align:center;font-weight:800;width:36px;">' + (i + 1) + '</td>' +
+            '<td style="text-align:right;padding:5px 7px;">' + escapeHtml(it.desc || '') + '</td>' +
+            '<td style="text-align:center;width:62px;">' + (it.qty !== '' ? escapeHtml(it.qty) : '') + '</td>' +
+            '<td style="text-align:center;width:76px;">' + (it.price !== '' ? escapeHtml(it.price) : '') + '</td>' +
+            '<td style="text-align:center;font-weight:900;width:96px;">' + (it.total ? formatNumber(it.total) : '') + '</td>' +
+            '<td style="text-align:right;padding:5px 7px;width:110px;">' + escapeHtml(it.notes || '') + '</td>' +
+            '</tr>';
+        }
+        return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة #' + escapeHtml(data.invoiceNumber) + '</title>' +
+          '<style>' +
+          '@page{size:A4 portrait;margin:8mm;}' +
+          'body{font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:0;color:#1b365d;background:#fff;}' +
+          '.paper{border:2.5px solid #1b365d;padding:14px 16px;border-radius:4px;background:#fff;}' +
+          '.hdr{display:grid;grid-template-columns:1.3fr 0.8fr 1.2fr;gap:8px;align-items:center;border-bottom:2px solid #1b365d;padding-bottom:8px;margin-bottom:10px;}' +
+          '.cname{margin:0 0 4px 0;font-size:17px;font-weight:900;color:#0284c7;}' +
+          '.reg{display:inline-block;background:linear-gradient(90deg,#ca8a04,#eab308);color:#0f172a;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;margin-bottom:4px;}' +
+          '.brands{font-size:10px;font-weight:800;color:#1b365d;}' +
+          '.invno{margin-top:5px;display:inline-block;border:1.5px solid #1b365d;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:900;color:#b91c1c;}' +
+          '.contacts{text-align:left;font-size:10.5px;font-weight:700;line-height:1.6;}' +
+          '.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-bottom:10px;font-size:13px;font-weight:800;border-bottom:1px dashed #64748b;padding-bottom:7px;}' +
+          'table{width:100%;border-collapse:collapse;font-size:12px;}' +
+          'th,td{border:1px solid #1b365d;height:26px;}' +
+          'th{background:#e2e8f0;color:#1b365d;font-weight:900;padding:5px 4px;text-align:center;}' +
+          '.ftr{margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:stretch;}' +
+          '.taf{flex:1;border:1.5px solid #1b365d;background:#f8fafc;padding:6px 10px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;}' +
+          '.tot{min-width:210px;border:2px solid #1b365d;background:#fefce8;padding:6px 12px;font-size:14.5px;font-weight:900;color:#b91c1c;display:flex;justify-content:space-between;}' +
+          '</style></head><body><div class="paper">' +
+          '<div class="hdr">' +
+            '<div>' +
+              '<h2 class="cname">شركة النصر للدراجات النارية</h2>' +
+              '<div class="reg">سجل تجاري : 2184380 / الرقم الضريبي : 223001046696</div>' +
+              '<div class="brands"><strong style="color:#b91c1c;">MAX MOTO | Z-M</strong> ( الكميت - النمر - الأمير - الفرات - هايلوكس )</div>' +
+              '<div class="invno">رقم الفاتورة : ' + escapeHtml(data.invoiceNumber) + '</div>' +
+            '</div>' +
+            '<div style="text-align:center;"><img src="' + getActiveLogoURI() + '" style="width:125px;height:auto;object-fit:contain;" /></div>' +
+            '<div class="contacts">' +
+              '<div>م. أحمد زهير الحسن : <span dir="ltr">+90 539 722 81 96</span></div>' +
+              '<div>ماجد حرحش : <span dir="ltr">+963 930 148 339</span></div>' +
+              '<div style="color:#b91c1c;">📍 سرمدا - طريق الدانا - جانب مسجد السيدة عائشة</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="meta">' +
+            '<div>مطلوب من السيد : <strong>' + escapeHtml(data.customerName || '................') + '</strong> المحترم</div>' +
+            '<div>المقيم في : <strong>' + escapeHtml(data.customerAddress || '................') + '</strong></div>' +
+            '<div>بتاريخ : <strong>' + escapeHtml(data.date || '') + '</strong></div>' +
+            '<div>العملة : <strong style="color:#b91c1c;">' + escapeHtml(currName + ' (' + currSymbol + ')') + '</strong></div>' +
+          '</div>' +
+          '<table><thead><tr><th>رقم</th><th>نوع البضاعة ومواصفاتها</th><th>العدد</th><th>السعر</th><th>القيمة الإجمالية</th><th>ملاحظات</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<div class="ftr">' +
+            '<div class="taf"><span>المبلغ كتابةً : <strong>' + escapeHtml(numberToArabicWords(data.grandTotal, currName)) + '</strong></span><span style="color:#b91c1c;font-weight:900;">فقط لاغير</span></div>' +
+            '<div class="tot"><span>المجموع :</span><span dir="ltr">' + formatNumber(data.grandTotal) + ' ' + escapeHtml(currSymbol) + '</span></div>' +
+          '</div>' +
+          '</div></body></html>';
+      }
+
+      function generateOfficialPdfBlob(data) {
+        var printHtml = buildOfficialPrintableHtml(data);
+        if (typeof window.html2pdf === 'undefined') {
+          return Promise.reject(new Error('html2pdf unavailable'));
+        }
+        var holder = document.createElement('div');
+        // في صفحات RTL استخدام left:-9999px أو viewport ضيق يسبب إزاحة html2canvas لنصف الورقة؛ نضبط الحاوية بعرض A4 كامل عند (0,0) خلف طبقة بيضاء مؤقتة
+        holder.setAttribute('dir', 'rtl');
+        holder.style.cssText = 'position:absolute;left:0;top:0;width:760px;max-width:760px;margin:0;padding:8px;background:#fff;z-index:99998;box-sizing:border-box;';
+        var bodyStart = printHtml.indexOf('<body>');
+        var bodyEnd = printHtml.indexOf('</body>');
+        var styleStart = printHtml.indexOf('<style>');
+        var styleEnd = printHtml.indexOf('</style>') + 8;
+        holder.innerHTML = printHtml.slice(styleStart, styleEnd) + printHtml.slice(bodyStart + 6, bodyEnd);
+        document.body.appendChild(holder);
+
+        var targetPaper = holder.querySelector('.paper') || holder;
+        targetPaper.style.width = '100%';
+        targetPaper.style.maxWidth = '100%';
+        targetPaper.style.margin = '0';
+        targetPaper.style.boxSizing = 'border-box';
+
+        var opt = {
+          margin: [5, 5, 5, 5],
+          filename: 'فاتورة_النصر_' + data.invoiceNumber + '.pdf',
+          image: { type: 'jpeg', quality: 0.97 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 760,
+            windowWidth: 760
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        return window.html2pdf().set(opt).from(holder).outputPdf('blob').then(function (pdfBlob) {
+          if (holder.parentNode) document.body.removeChild(holder);
+          return pdfBlob;
+        }).catch(function (err) {
+          if (holder.parentNode) document.body.removeChild(holder);
+          throw err;
+        });
+      }
+
+      function openPrintModalFallback(data, printHtml) {
+        var oldModal = document.getElementById('official-print-modal');
+        if (oldModal) oldModal.remove();
+
+        var modal = document.createElement('div');
+        modal.id = 'official-print-modal';
+        modal.className = 'no-print';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.9);z-index:99999;display:flex;flex-direction:column;padding:10px;';
+
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;gap:6px;justify-content:space-between;align-items:center;background:#0f172a;color:#fff;padding:10px 12px;border-radius:10px 10px 0 0;border-bottom:2px solid #d4af37;flex-wrap:wrap;';
+        bar.innerHTML = '<strong style="color:#d4af37;font-size:13px;">معاينة الفاتورة الرسمية</strong>';
+
+        var actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+
+        var btnPrintPdf = document.createElement('button');
+        btnPrintPdf.type = 'button';
+        btnPrintPdf.className = 'btn btn-success';
+        btnPrintPdf.textContent = '🖨️ طباعة / فتح PDF';
+
+        var btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'btn btn-danger';
+        btnClose.textContent = 'إغلاق ✕';
+
+        actions.appendChild(btnPrintPdf);
+        actions.appendChild(btnClose);
+        bar.appendChild(actions);
+
+        var frame = document.createElement('iframe');
+        frame.id = 'official-print-frame';
+        frame.style.cssText = 'flex:1;width:100%;background:#fff;border:none;border-radius:0 0 10px 10px;';
+        frame.srcdoc = printHtml;
+
+        modal.appendChild(bar);
+        modal.appendChild(frame);
+        document.body.appendChild(modal);
+
+        btnPrintPdf.addEventListener('click', function () {
+          exportInvoicePDF();
+        });
+
+        btnClose.addEventListener('click', function () {
+          modal.remove();
+        });
+      }
+
+      function printInvoice() {
+        var data = collectCurrentInvoiceData();
+        if (isCapacitorNative()) {
+          openPrintModalFallback(data, buildOfficialPrintableHtml(data));
+          return;
+        }
+        var printHtml = buildOfficialPrintableHtml(data);
+        try {
+          var oldFrame = document.getElementById('hidden-print-frame');
+          if (oldFrame) oldFrame.remove();
+          var iframe = document.createElement('iframe');
+          iframe.id = 'hidden-print-frame';
+          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;';
+          document.body.appendChild(iframe);
+          var doc = iframe.contentWindow.document;
+          doc.open();
+          doc.write(printHtml);
+          doc.close();
+          iframe.contentWindow.focus();
+          setTimeout(function () {
+            try { iframe.contentWindow.print(); } catch (e) { openPrintModalFallback(data, printHtml); }
+          }, 300);
+        } catch (err) {
+          openPrintModalFallback(data, printHtml);
+        }
+      }
+
+      function exportInvoicePDF() {
+        var data = collectCurrentInvoiceData();
+        var fileName = 'فاتورة_النصر_' + data.invoiceNumber + '.pdf';
+        showToast('⏳ جاري تجهيز الفاتورة بصيغة PDF...');
+
+        generateOfficialPdfBlob(data).then(function (pdfBlob) {
+          triggerFileDownload(pdfBlob, fileName, 'فاتورة مبيعات رقم ' + data.invoiceNumber + ' - شركة النصر');
+          if (!isCapacitorNative()) {
+            showToast('✅ تم تنزيل ملف PDF بنجاح');
+          }
+        }).catch(function () {
+          var htmlBlob = new Blob([buildOfficialPrintableHtml(data)], { type: 'text/html;charset=utf-8;' });
+          triggerFileDownload(htmlBlob, 'فاتورة_النصر_' + data.invoiceNumber + '.html', 'فاتورة مبيعات رقم ' + data.invoiceNumber);
+        });
+      }
+
+      function downloadCSVFallback(filename, rows) {
+        var csvContent = '\ufeff' + rows.map(function (r) {
+          return r.map(function (cell) {
+            var val = cell === null || cell === undefined ? '' : String(cell);
+            return '"' + val.replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\r\n');
+
+        var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerFileDownload(blob, filename, filename);
+      }
+
+      function exportSingleInvoiceExcel() {
+        var data = collectCurrentInvoiceData();
+        var wsData = [
+          ['شركة النصر للدراجات النارية - فاتورة مبيعات'],
+          ['رقم الفاتورة', data.invoiceNumber, 'التاريخ', data.date],
+          ['مطلوب من السيد', data.customerName, 'المقيم في', data.customerAddress],
+          ['العملة', data.currencyName + ' (' + data.currencySymbol + ')'],
+          [],
+          ['رقم', 'نوع البضاعة ومواصفاتها', 'العدد', 'السعر', 'القيمة الإجمالية', 'ملاحظات']
+        ];
+
+        for (var i = 0; i < data.items.length; i++) {
+          var item = data.items[i];
+          wsData.push([i + 1, item.desc, item.qty, item.price, item.total, item.notes]);
+        }
+
+        wsData.push([]);
+        wsData.push(['', '', '', 'المجموع الإجمالي', data.grandTotal, data.currencySymbol]);
+
+        if (typeof window.XLSX !== 'undefined') {
+          try {
+            var wb = window.XLSX.utils.book_new();
+            var ws = window.XLSX.utils.aoa_to_sheet(wsData);
+            ws['!dir'] = 'rtl';
+            window.XLSX.utils.book_append_sheet(wb, ws, 'فاتورة مبيعات');
+            var wbout = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            var blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            triggerFileDownload(blob, 'فاتورة_النصر_' + data.invoiceNumber + '.xlsx', 'فاتورة Excel #' + data.invoiceNumber);
+            if (!isCapacitorNative()) showToast('✅ تم تصدير الفاتورة إلى Excel');
+            return;
+          } catch (e) {}
+        }
+        downloadCSVFallback('فاتورة_النصر_' + data.invoiceNumber + '.csv', wsData);
+        if (!isCapacitorNative()) showToast('✅ تم تصدير الفاتورة بصيغة Excel CSV');
+      }
+
+      function exportAllInvoicesExcel() {
+        if (appState.invoices.length === 0) {
+          showToast('⚠️ لا توجد فواتير محفوظة للتصدير');
+          return;
+        }
+
+        var summaryRows = [
+          ['رقم الفاتورة', 'التاريخ', 'اسم الزبون', 'العنوان', 'العملة', 'المجموع الإجمالي', 'عدد الأصناف']
+        ];
+        var detailsRows = [
+          ['رقم الفاتورة', 'التاريخ', 'اسم الزبون', 'رقم السطر', 'نوع البضاعة ومواصفاتها', 'العدد', 'السعر', 'القيمة الإجمالية', 'العملة', 'ملاحظات']
+        ];
+
+        for (var i = 0; i < appState.invoices.length; i++) {
+          var inv = appState.invoices[i];
+          summaryRows.push([
+            inv.invoiceNumber, inv.date, inv.customerName, inv.customerAddress,
+            inv.currencyName + ' (' + inv.currencySymbol + ')', inv.grandTotal, (inv.items || []).length
+          ]);
+          var items = inv.items || [];
+          for (var j = 0; j < items.length; j++) {
+            var it = items[j];
+            detailsRows.push([
+              inv.invoiceNumber, inv.date, inv.customerName, j + 1,
+              it.desc, it.qty, it.price, it.total, inv.currencySymbol, it.notes
+            ]);
+          }
+        }
+
+        var fname = 'سجل_فواتير_شركة_النصر_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+        if (typeof window.XLSX !== 'undefined') {
+          try {
+            var wb = window.XLSX.utils.book_new();
+            var ws1 = window.XLSX.utils.aoa_to_sheet(summaryRows);
+            var ws2 = window.XLSX.utils.aoa_to_sheet(detailsRows);
+            ws1['!dir'] = 'rtl';
+            ws2['!dir'] = 'rtl';
+            window.XLSX.utils.book_append_sheet(wb, ws1, 'ملخص الفواتير');
+            window.XLSX.utils.book_append_sheet(wb, ws2, 'تفاصيل الأصناف');
+            var wbout = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            var blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            triggerFileDownload(blob, fname, 'سجل فواتير شركة النصر Excel');
+            if (!isCapacitorNative()) showToast('✅ تم تصدير سجل الفواتير إلى Excel');
+            return;
+          } catch (e) {}
+        }
+        downloadCSVFallback('سجل_فواتير_شركة_النصر.csv', summaryRows);
+        if (!isCapacitorNative()) showToast('✅ تم تصدير السجل بصيغة Excel CSV');
+      }
+
+      function buildShareMessage(data) {
+        var lines = [
+          '*شركة النصر للدراجات النارية (Z-M)*',
+          '📄 *فاتورة مبيعات رقم:* ' + data.invoiceNumber,
+          '📅 *التاريخ:* ' + data.date,
+          '👤 *السيد:* ' + (data.customerName || 'زبون نقدي') + (data.customerAddress ? ' (' + data.customerAddress + ')' : ''),
+          '------------------------'
+        ];
+        for (var i = 0; i < data.items.length; i++) {
+          var it = data.items[i];
+          lines.push((i + 1) + '. ' + it.desc + ' | العدد: ' + it.qty + ' × ' + it.price + ' = *' + formatNumber(it.total) + ' ' + data.currencySymbol + '*');
+        }
+        lines.push('------------------------');
+        lines.push('💰 *المجموع الإجمالي:* ' + formatNumber(data.grandTotal) + ' ' + data.currencySymbol);
+        return lines.join('\n');
+      }
+
+      function shareInvoice() {
+        var data = collectCurrentInvoiceData();
+        var text = buildShareMessage(data);
+        var capPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+
+        if (isCapacitorNative() && capPlugins && capPlugins.Share) {
+          capPlugins.Share.share({
+            title: 'فاتورة مبيعات رقم ' + data.invoiceNumber + ' - شركة النصر',
+            text: text,
+            dialogTitle: 'إرسال الفاتورة عبر واتساب أو تطبيق آخر'
+          }).catch(function () {});
+          return;
+        }
+
+        if (navigator.share) {
+          navigator.share({
+            title: 'فاتورة مبيعات رقم ' + data.invoiceNumber + ' - شركة النصر',
+            text: text
+          }).catch(function () {
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+          });
+        } else {
+          window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        }
+      }
+
+      function shareSavedInvoice(id) {
+        var capPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+        for (var i = 0; i < appState.invoices.length; i++) {
+          if (appState.invoices[i].id === id) {
+            var inv = appState.invoices[i];
+            var text = buildShareMessage(inv);
+            if (isCapacitorNative() && capPlugins && capPlugins.Share) {
+              capPlugins.Share.share({
+                title: 'فاتورة #' + inv.invoiceNumber,
+                text: text,
+                dialogTitle: 'إرسال الفاتورة'
+              }).catch(function () {});
+              break;
+            }
+            if (navigator.share) {
+              navigator.share({ title: 'فاتورة #' + inv.invoiceNumber, text: text }).catch(function () {
+                window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+              });
+            } else {
+              window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+            }
+            break;
+          }
+        }
+      }
+
+      /* ==================== 9. النسخ الاحتياطي والاستيراد ==================== */
+      function exportFullBackupJSON() {
+        var blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        var fname = 'نسخة_احتياطية_شركة_النصر_' + new Date().toISOString().slice(0, 10) + '.json';
+        triggerFileDownload(blob, fname, 'نسخة احتياطية - شركة النصر');
+        if (!isCapacitorNative()) showToast('✅ تم تنزيل النسخة الاحتياطية الكاملة');
+      }
+
+      function handleImportFile(event) {
+        var file = event.target.files[0];
+        if (!file) return;
+
+        if (file.name.toLowerCase().endsWith('.json')) {
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            try {
+              var parsed = JSON.parse(e.target.result);
+              if (parsed && Array.isArray(parsed.invoices)) {
+                appState.invoices = parsed.invoices;
+                if (Array.isArray(parsed.currencies) && parsed.currencies.length) {
+                  appState.currencies = parsed.currencies;
+                }
+                if (parsed.nextInvoiceNumber) appState.nextInvoiceNumber = parsed.nextInvoiceNumber;
+                persistState();
+                renderCurrencyDropdown();
+                renderCurrenciesManager();
+                renderHistoryList();
+                showToast('✅ تم استيراد ' + appState.invoices.length + ' فاتورة بنجاح');
+              } else {
+                showToast('⚠️ صيغة ملف JSON غير صالحة');
+              }
+            } catch (err) {
+              showToast('⚠️ تعذر قراءة ملف JSON');
+            }
+          };
+          reader.readAsText(file);
+        } else if (typeof window.XLSX !== 'undefined') {
+          var bufReader = new FileReader();
+          bufReader.onload = function (e) {
+            try {
+              var wb = window.XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+              var firstSheet = wb.Sheets[wb.SheetNames[0]];
+              var rows = window.XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+              var importedItems = [];
+              for (var i = 0; i < rows.length; i++) {
+                var r = rows[i];
+                if (r && r.length >= 4 && !isNaN(parseFloat(r[2])) && !isNaN(parseFloat(r[3]))) {
+                  importedItems.push({
+                    desc: String(r[1] || ''),
+                    qty: parseFloat(r[2]),
+                    price: parseFloat(r[3]),
+                    notes: String(r[5] || '')
+                  });
+                }
+              }
+              if (importedItems.length > 0) {
+                buildInvoiceRows(20, importedItems);
+                switchTab('view-invoice');
+                showToast('✅ تم استيراد ' + importedItems.length + ' صنف إلى الفاتورة');
+              } else {
+                showToast('⚠️ لم يتم العثور على بنود مطابقة في الملف');
+              }
+            } catch (err) {
+              showToast('⚠️ تعذر قراءة ملف Excel');
+            }
+          };
+          bufReader.readAsArrayBuffer(file);
+        } else {
+          showToast('⚠️ يرجى الاتصال بالإنترنت لاستيراد ملفات Excel أو استخدام ملف JSON');
+        }
+        event.target.value = '';
+      }
+
+
+      /* ==================== لوحة التحكم المخفية واختيار اللوغو من المعرض ==================== */
+      var secretTapCount = 0;
+      var secretTapTimer = null;
+
+      function openHiddenAdminPanel() {
+        injectLogos();
+        var backdrop = document.getElementById('hidden-admin-backdrop');
+        if (backdrop) backdrop.classList.add('open');
+      }
+
+      function closeHiddenAdminPanel() {
+        var backdrop = document.getElementById('hidden-admin-backdrop');
+        if (backdrop) backdrop.classList.remove('open');
+      }
+
+      function registerSecretTrigger(element) {
+        if (!element) return;
+        element.style.cursor = 'pointer';
+        element.addEventListener('click', function () {
+          secretTapCount++;
+          if (secretTapTimer) clearTimeout(secretTapTimer);
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            openHiddenAdminPanel();
+            return;
+          }
+          secretTapTimer = setTimeout(function () {
+            secretTapCount = 0;
+          }, 1500);
+        });
+      }
+
+      function handleAdminLogoSelect(event) {
+        var file = event.target.files[0];
+        if (!file) return;
+        if (!file.type || file.type.indexOf('image/') !== 0) {
+          showToast('⚠️ يرجى اختيار ملف صورة صالح من المعرض');
+          return;
+        }
+
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxW = 420;
+              var maxH = 300;
+              var w = img.width;
+              var h = img.height;
+              if (w > maxW || h > maxH) {
+                var ratio = Math.min(maxW / w, maxH / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              var dataUri = canvas.toDataURL('image/png');
+              appState.customLogoDataUri = dataUri;
+              persistState();
+              injectLogos();
+              showToast('✅ تم تحديث شعار الشركة وحفظه بشكل دائم');
+            } catch (err) {
+              showToast('⚠️ حدث خطأ أثناء معالجة الصورة');
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      }
+
+      function resetDefaultLogo() {
+        appState.customLogoDataUri = null;
+        persistState();
+        injectLogos();
+        showToast('↺ تمت استعادة الشعار الافتراضي الأصلي');
+      }
+
+      /* ==================== 10. ربط جميع الأحداث بأمان عند التشغيل ==================== */
+      function bindAllEvents() {
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            switchTab(this.getAttribute('data-target'));
+          });
+        }
+
+        document.getElementById('invoice-currency').addEventListener('change', function () {
+          appState.selectedCurrencyId = this.value;
+          updateCurrencyLabels();
+          recalculateInvoice();
+          persistState();
+        });
+
+        document.getElementById('btn-add-rows').addEventListener('click', function () { addExtraRows(5); });
+        document.getElementById('btn-new-invoice').addEventListener('click', newInvoice);
+        document.getElementById('btn-save-invoice').addEventListener('click', saveCurrentInvoice);
+        document.getElementById('btn-print-invoice').addEventListener('click', printInvoice);
+        document.getElementById('btn-export-pdf').addEventListener('click', exportInvoicePDF);
+        document.getElementById('btn-export-excel').addEventListener('click', exportSingleInvoiceExcel);
+        document.getElementById('btn-share-invoice').addEventListener('click', shareInvoice);
+
+        document.getElementById('history-search').addEventListener('input', renderHistoryList);
+        document.getElementById('btn-export-all-excel-1').addEventListener('click', exportAllInvoicesExcel);
+        document.getElementById('btn-export-all-excel-2').addEventListener('click', exportAllInvoicesExcel);
+        document.getElementById('btn-add-currency').addEventListener('click', addCurrency);
+        document.getElementById('btn-export-json').addEventListener('click', exportFullBackupJSON);
+        document.getElementById('import-file-input').addEventListener('change', handleImportFile);
+
+        // تفعيل لوحة التحكم المخفية (5 نقرات متتالية على اللوغو العلوي أو شعار حول التطبيق)
+        registerSecretTrigger(document.getElementById('header-logo-slot'));
+        registerSecretTrigger(document.getElementById('about-logo-slot'));
+        document.getElementById('btn-close-admin').addEventListener('click', closeHiddenAdminPanel);
+        document.getElementById('hidden-admin-backdrop').addEventListener('click', function (e) {
+          if (e.target === this) closeHiddenAdminPanel();
+        });
+        document.getElementById('admin-logo-picker').addEventListener('change', handleAdminLogoSelect);
+        document.getElementById('btn-reset-default-logo').addEventListener('click', resetDefaultLogo);
+
+        var _fb1 = document.getElementById('btn-connect-firebase'); if (_fb1) _fb1.addEventListener('click', connectFirebaseFromUI);
+        var _fb2 = document.getElementById('btn-sync-now'); if (_fb2) _fb2.addEventListener('click', function () { syncWithFirebase(true); });
+        var _fb3 = document.getElementById('btn-disconnect-firebase'); if (_fb3) _fb3.addEventListener('click', disconnectFirebaseFromUI);
+        var _fb4 = document.getElementById('cloud-status-badge'); if (_fb4) _fb4.addEventListener('click', function () {
+          switchTab('view-settings');
+        });
+        window.addEventListener('online', function () {
+          if (appState.firebaseUrl) syncWithFirebase(false);
+        });
+      }
+
+
+      /* ==================== تهيئة PWA للتثبيت المباشر على الهاتف من المتصفح أو APK ==================== */
+      function setupPWA() {
+        try {
+          var manifestObj = {
+            name: "شركة النصر للدراجات النارية - فواتير المبيعات",
+            short_name: "شركة النصر",
+            start_url: "./index.html",
+            display: "standalone",
+            background_color: "#0f172a",
+            theme_color: "#0f172a",
+            orientation: "portrait",
+            icons: [
+              {
+                src: getActiveLogoURI(),
+                sizes: "192x192",
+                type: "image/webp"
+              },
+              {
+                src: getActiveLogoURI(),
+                sizes: "512x512",
+                type: "image/webp"
+              }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          var manifestUrl = URL.createObjectURL(blob);
+          var linkEl = document.getElementById('pwa-manifest-link');
+          if (linkEl) linkEl.setAttribute('href', manifestUrl);
+        } catch (e) {}
+      }
+
+      function initApp() {
+        setupPWA();
+        injectLogos();
+        bindAllEvents();
+        renderCurrencyDropdown();
+        document.getElementById('inv-number').value = appState.nextInvoiceNumber;
+        document.getElementById('invoice-date').value = new Date().toISOString().slice(0, 10);
+        buildInvoiceRows(20, []);
+
+        loadPersistedState().then(function () {
+          injectLogos();
+          renderCurrencyDropdown();
+          if (!currentEditingInvoiceId) {
+            document.getElementById('inv-number').value = appState.nextInvoiceNumber;
+          }
+          recalculateInvoice();
+          if (!appState.firebaseUrl) {
+            appState.firebaseUrl = 'https://naser-bd3c3-default-rtdb.firebaseio.com';
+          }
+          var _u = document.getElementById('firebase-db-url'); if (_u) _u.value = appState.firebaseUrl;
+          var _p = document.getElementById('firebase-sync-pin'); if (_p) _p.value = appState.firebasePin || '';
+          persistLocalOnly();
+          syncWithFirebase(false);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>

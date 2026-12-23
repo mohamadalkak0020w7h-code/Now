@@ -1,0 +1,9 @@
+{
+  "appId": "com.alnasrmotors.sales",
+  "appName": "شركة النصر - فواتير المبيعات",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
